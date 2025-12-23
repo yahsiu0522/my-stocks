@@ -2,55 +2,73 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>志憨與ㄈ一琇股票管理系統</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的股票管理系統 - 優化版</title>
     <style>
-        body { font-family: "Microsoft JhengHei", Arial, sans-serif; background: #f4f7f6; padding: 20px; }
-        .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        :root { --primary: #4e73df; --success: #d9534f; --danger: #1cc88a; --gray: #858796; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: #f8f9fc; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
         .hidden { display: none; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 15px; }
-        th, td { border: 1px solid #eee; padding: 12px; text-align: center; }
-        th { background-color: #007bff; color: white; font-weight: bold; }
-        tr:hover { background-color: #f9f9f9; }
-        .profit { color: #d9534f; font-weight: bold; } /* 台灣習慣：紅字賺 */
-        .loss { color: #5cb85c; font-weight: bold; }
-        .form-group { margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
-        input { padding: 10px; border: 1px solid #ddd; border-radius: 6px; flex: 1; min-width: 120px; }
-        button { padding: 10px 18px; cursor: pointer; border: none; border-radius: 6px; transition: 0.3s; font-weight: bold; }
-        .btn-add { background: #28a745; color: white; }
-        .btn-add:hover { background: #218838; }
-        .btn-edit { background: #ffc107; color: #333; margin-right: 5px; }
-        .btn-delete { background: #dc3545; color: white; }
-        .btn-logout { background: #6c757d; color: white; margin-top: 20px; }
+        
+        /* 儀表板樣式 */
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .card { padding: 20px; border-radius: 10px; color: white; text-align: center; }
+        .card.cost { background: var(--gray); }
+        .card.total { background: var(--primary); }
+        .card.profit { background: #36b9cc; }
+        .card h3 { margin: 0; font-size: 14px; opacity: 0.9; }
+        .card div { font-size: 22px; font-weight: bold; margin-top: 5px; }
+
+        /* 表單樣式 */
+        .form-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; background: #f1f3f9; padding: 15px; border-radius: 8px; }
+        input { padding: 10px; border: 1px solid #ddd; border-radius: 6px; flex: 1; min-width: 120px; font-size: 14px; }
+        button { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-add { background: var(--primary); color: white; }
+        .btn-edit { background: #f6c23e; color: #333; }
+        .btn-del { background: #e74a3b; color: white; }
+
+        /* 表格樣式 */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid #edf0f5; }
+        th { background: #f8f9fc; color: #4e73df; font-weight: bold; }
+        .profit-text { color: #d9534f; font-weight: bold; } /* 賺:紅 */
+        .loss-text { color: #1cc88a; font-weight: bold; }   /* 賠:綠 */
     </style>
 </head>
 <body>
 
-<div id="login-section" class="container" style="max-width: 400px; text-align: center;">
-    <h2>股票系統登入</h2>
-    <div style="margin-bottom: 15px;"><input type="text" id="username" placeholder="帳號" style="width: 100%;"></div>
-    <div style="margin-bottom: 15px;"><input type="password" id="password" placeholder="密碼" style="width: 100%;"></div>
-    <button onclick="login()" style="width: 100%;" class="btn-add">登入</button>
+<div id="login-section" class="container" style="max-width: 350px; margin-top: 80px; text-align: center;">
+    <h2 style="color:var(--primary)">股票系統登入</h2>
+    <input type="text" id="username" placeholder="帳號" style="width:90%; margin-bottom:12px;"><br>
+    <input type="password" id="password" placeholder="密碼" style="width:90%; margin-bottom:20px;"><br>
+    <button onclick="login()" class="btn-add" style="width:95%;">登入查看</button>
 </div>
 
 <div id="main-section" class="container hidden">
-    <h2>我的股票庫存</h2>
-    <div class="form-group">
-        <input type="date" id="sDate" title="新增日期">
-        <input type="text" id="sName" placeholder="股票名稱/代號">
-        <input type="number" id="sQty" placeholder="股數">
-        <input type="number" id="sAvg" placeholder="均價" step="0.01">
-        <input type="number" id="sPrice" placeholder="目前市價" step="0.01">
-        <button onclick="addStock()" class="btn-add">新增/儲存修改</button>
+    <div class="dashboard">
+        <div class="card cost"><h3>總投資成本</h3><div id="total-cost">$0</div></div>
+        <div class="card total"><h3>總資產現值</h3><div id="total-val">$0</div></div>
+        <div id="profit-card" class="card profit"><h3>總預估損益</h3><div id="total-profit">$0</div></div>
     </div>
 
-    <table id="stockTable">
+    <div class="form-group">
+        <input type="date" id="sDate" title="新增日期">
+        <input type="text" id="sName" placeholder="股票名稱">
+        <input type="number" id="sQty" placeholder="股數">
+        <input type="number" id="sAvg" placeholder="成交均價" step="0.01">
+        <input type="number" id="sPrice" placeholder="目前市價" step="0.01">
+        <button onclick="addStock()" class="btn-add">儲存股票資料</button>
+    </div>
+
+    <table>
         <thead>
             <tr>
                 <th>日期</th>
                 <th>股票</th>
                 <th>股數</th>
                 <th>均價</th>
-                <th>現價</th>
+                <th>投資成本</th>
+                <th>目前市價</th>
                 <th>現值</th>
                 <th>預估損益</th>
                 <th>操作</th>
@@ -59,102 +77,119 @@
         <tbody id="stockList"></tbody>
     </table>
     
-    <button onclick="logout()" class="btn-logout">登出</button>
+    <div style="margin-top: 30px; text-align: right;">
+        <button onclick="location.reload()" style="background:var(--gray); color:white;">安全登出</button>
+    </div>
 </div>
 
 <script>
     const AUTH = { user: "admin", pass: "1234" };
     
-    // 初始化資料（包含日期欄位）
+    // 設定預設日期為今天
+    window.onload = function() {
+        document.getElementById('sDate').valueAsDate = new Date();
+    };
+
     let stocks = JSON.parse(localStorage.getItem('myStocks')) || [
-        { date: "2023-10-01", name: "00878", qty: 13000, avg: 21.09, price: 21.59 },
-        { date: "2023-11-15", name: "0050", qty: 4800, avg: 35.27, price: 63.65 }
+        { date: "2025-12-23", name: "元大50", qty: 4800, avg: 35.27, price: 181.5 }
     ];
 
     function login() {
-        const u = document.getElementById('username').value;
-        const p = document.getElementById('password').value;
-        if(u === AUTH.user && p === AUTH.pass) {
+        if(document.getElementById('username').value === AUTH.user && 
+           document.getElementById('password').value === AUTH.pass) {
             document.getElementById('login-section').classList.add('hidden');
             document.getElementById('main-section').classList.remove('hidden');
             render();
-        } else { alert("帳密錯誤！"); }
+        } else { alert("帳號或密碼錯誤！"); }
     }
-
-    function logout() { location.reload(); }
 
     function render() {
         const list = document.getElementById('stockList');
+        let tCost = 0, tVal = 0, tProfit = 0;
         list.innerHTML = "";
-        stocks.forEach((s, index) => {
-            const currentVal = Math.round(s.qty * s.price);
-            const profit = Math.round((s.price - s.avg) * s.qty);
-            const profitClass = profit >= 0 ? 'profit' : 'loss';
+
+        stocks.forEach((s, i) => {
+            const cost = s.qty * s.avg;
+            const val = s.qty * s.price;
+            const profit = val - cost;
             
+            tCost += cost;
+            tVal += val;
+            tProfit += profit;
+
             list.innerHTML += `
                 <tr>
-                    <td>${s.date || '-'}</td>
-                    <td>${s.name}</td>
+                    <td>${s.date}</td>
+                    <td style="font-weight:bold">${s.name}</td>
                     <td>${s.qty.toLocaleString()}</td>
                     <td>${s.avg}</td>
+                    <td>${Math.round(cost).toLocaleString()}</td>
                     <td>${s.price}</td>
-                    <td>${currentVal.toLocaleString()}</td>
-                    <td class="${profitClass}">${(profit >= 0 ? '+' : '') + profit.toLocaleString()}</td>
-                    <td>
-                        <button class="btn-edit" onclick="editStock(${index})">編輯</button>
-                        <button class="btn-delete" onclick="deleteStock(${index})">刪除</button>
+                    <td>${Math.round(val).toLocaleString()}</td>
+                    <td class="${profit >= 0 ? 'profit-text' : 'loss-text'}">
+                        ${profit >= 0 ? '+' : ''}${Math.round(profit).toLocaleString()}
                     </td>
-                </tr>
-            `;
+                    <td>
+                        <button class="btn-edit" onclick="editStock(${i})">編輯</button>
+                        <button class="btn-del" onclick="deleteStock(${i})">刪除</button>
+                    </td>
+                </tr>`;
         });
+
+        // 更新頂部儀表板
+        document.getElementById('total-cost').innerText = `$${Math.round(tCost).toLocaleString()}`;
+        document.getElementById('total-val').innerText = `$${Math.round(tVal).toLocaleString()}`;
+        const profitEl = document.getElementById('total-profit');
+        profitEl.innerText = `${tProfit >= 0 ? '+' : ''}$${Math.round(tProfit).toLocaleString()}`;
+        document.getElementById('profit-card').style.background = tProfit >= 0 ? '#d9534f' : '#1cc88a';
+
         localStorage.setItem('myStocks', JSON.stringify(stocks));
     }
 
     function addStock() {
-        const date = document.getElementById('sDate').value;
-        const name = document.getElementById('sName').value;
-        const qty = parseFloat(document.getElementById('sQty').value);
-        const avg = parseFloat(document.getElementById('sAvg').value);
-        const price = parseFloat(document.getElementById('sPrice').value);
-
-        if(!name || isNaN(qty)) return alert("請填寫股票名稱與股數");
-
-        // 如果名稱已存在則更新，不存在則新增
-        const existingIndex = stocks.findIndex(s => s.name === name);
-        if(existingIndex > -1) {
-            stocks[existingIndex] = { date, name, qty, avg, price };
-        } else {
-            stocks.push({ date: date || new Date().toISOString().split('T')[0], name, qty, avg, price });
+        const data = {
+            date: document.getElementById('sDate').value,
+            name: document.getElementById('sName').value,
+            qty: parseFloat(document.getElementById('sQty').value),
+            avg: parseFloat(document.getElementById('sAvg').value),
+            price: parseFloat(document.getElementById('sPrice').value)
+        };
+        
+        if(!data.name || isNaN(data.qty) || isNaN(data.avg)) {
+            alert("請填寫完整的股票資訊！");
+            return;
         }
         
-        clearInputs();
+        const idx = stocks.findIndex(s => s.name === data.name);
+        if(idx > -1) {
+            if(confirm("偵測到重複股票，是否要覆蓋更新？")) stocks[idx] = data;
+        } else {
+            stocks.push(data);
+        }
+        
         render();
+        // 重設輸入框（除了日期）
+        document.getElementById('sName').value = "";
+        document.getElementById('sQty').value = "";
+        document.getElementById('sAvg').value = "";
+        document.getElementById('sPrice').value = "";
     }
 
-    function editStock(index) {
-        const s = stocks[index];
+    function editStock(i) {
+        const s = stocks[i];
         document.getElementById('sDate').value = s.date;
         document.getElementById('sName').value = s.name;
         document.getElementById('sQty').value = s.qty;
         document.getElementById('sAvg').value = s.avg;
         document.getElementById('sPrice').value = s.price;
-        // 焦點移至日期或股數
-        document.getElementById('sQty').focus();
+        window.scrollTo(0,0);
     }
 
-    function deleteStock(index) {
+    function deleteStock(i) {
         if(confirm("確定要刪除這筆資料嗎？")) {
-            stocks.splice(index, 1);
+            stocks.splice(i, 1);
             render();
         }
-    }
-
-    function clearInputs() {
-        document.getElementById('sDate').value = "";
-        document.getElementById('sName').value = "";
-        document.getElementById('sQty').value = "";
-        document.getElementById('sAvg').value = "";
-        document.getElementById('sPrice').value = "";
     }
 </script>
 </body>
